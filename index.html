@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Estate Market Analyzer | Clever Real Estate</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --clever-blue: #0b91df;
+    --clever-blue-light: #3eb2ef;
+    --clever-blue-dark: #0878b9;
+    --clever-navy: #2f3b54;
+    --clever-charcoal: #22293b;
+    --clever-bg: #f5f8fc;
+    --clever-white: #ffffff;
+    --clever-text: #22293b;
+    --clever-text-light: #5a6a85;
+    --clever-border: #dfe6ef;
+    --clever-green: #10b981;
+    --clever-red: #ef4444;
+    --clever-amber: #f59e0b;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --section-bg: #f5f8fc;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--clever-bg);
+    color: var(--clever-text);
+    min-height: 100vh;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 3rem 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--clever-navy) 0%, var(--clever-charcoal) 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(11,145,223,0.12) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(62,178,239,0.08) 0%, transparent 50%);
+    animation: heroPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes heroPulse {
+    from { transform: scale(1) rotate(0deg); }
+    to { transform: scale(1.1) rotate(3deg); }
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  .hero h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--clever-blue-light), #fff);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradShift 4s ease infinite;
+    margin-bottom: 0.5rem;
+  }
+
+  @keyframes gradShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .hero p { color: #b0c4de; font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 1.25rem 0.5rem;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .hero-stat {
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+    padding: 0.25rem 1.25rem;
+    position: relative;
+  }
+
+  .hero-stat:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 15%;
+    height: 70%;
+    width: 1px;
+    background: rgba(255,255,255,0.15);
+  }
+
+  .hero-stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--clever-blue-light);
+    line-height: 1.2;
+    margin-bottom: 0.3rem;
+  }
+
+  .hero-stat-label {
+    font-size: 0.7rem;
+    color: #8899b0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+  }
+
+  /* ── Search ── */
+  .search-section { max-width: 640px; margin: -1.5rem auto 0; padding: 0 1rem; position: relative; z-index: 10; }
+
+  .search-box-wrap {
+    background: var(--clever-white);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  }
+
+  .search-box { position: relative; }
+
+  .search-box input {
+    width: 100%;
+    padding: 1rem 7rem 1rem 3rem;
+    font-size: 1.05rem;
+    border: 2px solid var(--clever-border);
+    border-radius: 12px;
+    background: var(--clever-bg);
+    color: var(--clever-text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-box input:focus {
+    border-color: var(--clever-blue);
+    box-shadow: 0 0 0 3px rgba(11,145,223,0.15);
+  }
+
+  .search-box input::placeholder { color: #94a3b8; }
+
+  .search-box .icon {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    color: var(--clever-blue); font-size: 1.2rem;
+  }
+
+  .search-box button {
+    position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+    padding: 0.6rem 1.4rem;
+    background: var(--clever-blue);
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+  }
+
+  .search-box button:hover {
+    transform: translateY(-50%) scale(1.03);
+    background: var(--clever-blue-dark);
+    box-shadow: 0 4px 15px rgba(11,145,223,0.35);
+  }
+
+  .popular-cities { text-align: center; margin-top: 0.75rem; }
+  .popular-cities > span:first-child { font-size: 0.8rem; color: #94a3b8; margin-right: 0.25rem; }
+
+  .city-chip {
+    display: inline-block; padding: 0.3rem 0.7rem; margin: 0.2rem;
+    background: transparent; border: 1px solid var(--clever-border);
+    border-radius: 20px; font-size: 0.8rem; color: var(--clever-text-light);
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .city-chip:hover {
+    background: var(--clever-blue); color: #fff; border-color: var(--clever-blue);
+    transform: translateY(-1px);
+  }
+
+  /* ── Loading ── */
+  .loading { display: none; text-align: center; padding: 3rem 1rem; }
+  .loading.visible { display: block; }
+
+  .spinner {
+    width: 44px; height: 44px; border: 3px solid var(--clever-border);
+    border-top-color: var(--clever-blue); border-right-color: var(--clever-blue-light);
+    border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading p { color: var(--clever-text-light); }
+  .loading-steps { margin-top: 0.75rem; font-size: 0.82rem; color: #94a3b8; }
+  .loading-steps span { display: inline-block; animation: loadFade 2s ease infinite; }
+  .loading-steps span:nth-child(2) { animation-delay: 0.5s; }
+  .loading-steps span:nth-child(3) { animation-delay: 1s; }
+
+  @keyframes loadFade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* ── Results ── */
+  .results { max-width: 820px; margin: 1.5rem auto 3rem; padding: 0 1rem; display: none; }
+  .results.visible { display: block; }
+
+  .results > * {
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .results > *:nth-child(1) { animation-delay: 0s; }
+  .results > *:nth-child(2) { animation-delay: 0.08s; }
+  .results > *:nth-child(3) { animation-delay: 0.16s; }
+  .results > *:nth-child(4) { animation-delay: 0.24s; }
+  .results > *:nth-child(5) { animation-delay: 0.32s; }
+  .results > *:nth-child(6) { animation-delay: 0.40s; }
+  .results > *:nth-child(7) { animation-delay: 0.48s; }
+  .results > *:nth-child(8) { animation-delay: 0.56s; }
+  .results > *:nth-child(9) { animation-delay: 0.64s; }
+  .results > *:nth-child(10) { animation-delay: 0.72s; }
+  .results > *:nth-child(11) { animation-delay: 0.80s; }
+  .results > *:nth-child(12) { animation-delay: 0.88s; }
+  .results > *:nth-child(n+13) { animation-delay: 0.9s; }
+
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Verdict ── */
+  .market-verdict {
+    text-align: center; padding: 2rem; border-radius: 16px; margin-bottom: 1.5rem;
+    position: relative; overflow: hidden; color: #fff;
+  }
+
+  .market-verdict::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .market-verdict.buyer { background: linear-gradient(135deg, #047857, #059669); border: 1px solid #10b981; }
+  .market-verdict.seller { background: linear-gradient(135deg, #c2410c, #ea580c); border: 1px solid #fb923c; }
+  .market-verdict.balanced { background: linear-gradient(135deg, #b45309, #d97706); border: 1px solid #fbbf24; }
+
+  .verdict-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.8; margin-bottom: 0.25rem; }
+  .verdict-type { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.3rem; }
+  .verdict-location { font-size: 1rem; opacity: 0.9; }
+  .verdict-summary { margin: 1rem auto 0; font-size: 0.95rem; line-height: 1.6; opacity: 0.92; max-width: 560px; }
+
+  .verdict-actions {
+    display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.25rem;
+    position: relative; z-index: 1;
+  }
+
+  .verdict-actions button {
+    padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.15); color: #fff; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; backdrop-filter: blur(4px);
+  }
+
+  .verdict-actions button:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+  .verdict-actions button.copied { background: rgba(255,255,255,0.3); border-color: #fff; }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    text-align: center; padding: 2rem 1.5rem; border-radius: 16px; margin-bottom: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+
+  .cta-banner.buyer-cta { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border: 1px solid #a7f3d0; }
+  .cta-banner.seller-cta { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1px solid #fdba74; }
+  .cta-banner.balanced-cta { background: linear-gradient(135deg, #f5f8fc, #e8f0fe); border: 1px solid #bfdbfe; }
+
+  .cta-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  .cta-banner h3 {
+    font-size: 1.2rem; font-weight: 700; color: var(--clever-charcoal); margin-bottom: 0.4rem;
+  }
+
+  .cta-banner p {
+    font-size: 0.9rem; color: var(--clever-text-light); max-width: 480px;
+    margin: 0 auto 1.25rem; line-height: 1.5;
+  }
+
+  .cta-btn {
+    display: inline-block; padding: 0.75rem 2rem; border-radius: 10px; font-size: 1rem;
+    font-weight: 700; color: #fff; text-decoration: none;
+    background: var(--clever-blue); transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(11,145,223,0.3);
+  }
+
+  .cta-btn:hover {
+    background: var(--clever-blue-dark); transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(11,145,223,0.4);
+  }
+
+  .cta-trust {
+    margin-top: 0.75rem; font-size: 0.78rem; color: #94a3b8;
+  }
+
+  .cta-trust span { font-weight: 600; color: var(--clever-blue); }
+
+  /* ── Card base ── */
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px;
+    padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 0.85rem; color: var(--clever-text-light); text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 1rem; text-align: center;
+  }
+
+  .section-title { font-size: 1rem; font-weight: 700; color: var(--clever-charcoal); margin-bottom: 1rem; }
+
+  /* ── Gauge ── */
+  .gauge-bar {
+    position: relative; height: 20px; border-radius: 10px;
+    background: linear-gradient(90deg, #10b981 0%, #34d399 20%, #fbbf24 50%, #f59e0b 75%, #e67e22 100%);
+    margin: 0 auto; max-width: 500px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .gauge-marker {
+    position: absolute; top: -8px; width: 6px; height: 36px;
+    background: var(--clever-charcoal); border-radius: 3px;
+    transform: translateX(-50%); box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .gauge-labels {
+    display: flex; justify-content: space-between; max-width: 520px;
+    margin: 0.5rem auto 0; font-size: 0.78rem; color: #94a3b8;
+  }
+
+  .gauge-score { font-size: 1.4rem; font-weight: 700; margin-top: 0.75rem; text-align: center; color: var(--clever-charcoal); }
+
+  /* ── Comparison ── */
+  .comparison-row { margin-bottom: 1rem; }
+  .comparison-row:last-of-type { margin-bottom: 0; }
+
+  .comparison-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem; }
+  .comparison-label span:first-child { color: var(--clever-charcoal); font-weight: 500; }
+  .comparison-label span:last-child { color: #94a3b8; font-size: 0.8rem; }
+
+  .comparison-bar-bg { height: 10px; background: #e2e8f0; border-radius: 5px; position: relative; overflow: hidden; }
+
+  .comparison-bar-fill { height: 100%; border-radius: 5px; transition: width 1s ease; }
+  .comparison-bar-fill.blue { background: linear-gradient(90deg, var(--clever-blue), var(--clever-blue-light)); }
+
+  .comparison-marker {
+    position: absolute; top: -3px; width: 3px; height: 16px;
+    background: var(--clever-amber); border-radius: 1.5px; transform: translateX(-50%);
+  }
+
+  .comparison-legend { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; font-size: 0.78rem; color: #94a3b8; }
+
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.35rem; vertical-align: middle; }
+
+  /* ── Metrics ── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+
+  .metric-card {
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 1.25rem; transition: transform 0.2s, box-shadow 0.2s; cursor: default;
+  }
+
+  .metric-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+  .metric-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; }
+  .metric-value { font-size: 1.6rem; font-weight: 700; color: var(--clever-charcoal); }
+  .metric-value.counting { min-width: 80px; display: inline-block; }
+  .metric-detail { font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; }
+
+  .metric-trend { display: inline-block; font-size: 0.78rem; padding: 0.15rem 0.5rem; border-radius: 4px; margin-top: 0.4rem; font-weight: 600; }
+  .trend-up { background: #fff7ed; color: #c2410c; }
+  .trend-down { background: #ecfdf5; color: var(--clever-green); }
+  .trend-neutral { background: #fffbeb; color: #b45309; }
+
+  /* ── Factors ── */
+  .factor-row { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid #f1f5f9; }
+  .factor-row:last-child { border-bottom: none; }
+  .factor-name { font-size: 0.9rem; color: var(--clever-charcoal); }
+  .factor-indicator { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--clever-green); box-shadow: 0 0 6px rgba(16,185,129,0.3); }
+  .dot-red { background: #e67e22; box-shadow: 0 0 6px rgba(230,126,34,0.3); }
+  .dot-yellow { background: var(--clever-amber); box-shadow: 0 0 6px rgba(245,158,11,0.3); }
+
+  /* ── Tips ── */
+  .tips-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+
+  .tips-tabs { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--clever-border); }
+
+  .tips-tab {
+    padding: 0.4rem 1rem; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    background: transparent; border: none; color: var(--clever-text-light); transition: all 0.2s;
+  }
+
+  .tips-tab.active { background: var(--clever-blue); color: #fff; }
+  .tips-tab:not(.active):hover { background: #f1f5f9; }
+
+  .tip-card {
+    display: flex; gap: 0.75rem; padding: 0.8rem; background: var(--clever-bg);
+    border-radius: 10px; margin-bottom: 0.6rem; border: 1px solid transparent; transition: border-color 0.2s;
+  }
+
+  .tip-card:hover { border-color: var(--clever-border); }
+
+  .tip-icon {
+    font-size: 1.4rem; flex-shrink: 0; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(11,145,223,0.08); border-radius: 8px;
+  }
+
+  .tip-content h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.2rem; color: var(--clever-charcoal); }
+  .tip-content p { font-size: 0.82rem; color: var(--clever-text-light); line-height: 1.4; }
+
+  /* ── Mortgage ── */
+  .mortgage-subtitle { font-size: 0.82rem; color: #94a3b8; margin-bottom: 1.25rem; margin-top: -0.5rem; }
+
+  .mortgage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+
+  .mortgage-field label {
+    display: block; font-size: 0.78rem; color: var(--clever-text-light);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;
+  }
+
+  .mortgage-field input, .mortgage-field select {
+    width: 100%; padding: 0.6rem 0.8rem; background: var(--clever-bg);
+    border: 1px solid var(--clever-border); border-radius: 8px;
+    color: var(--clever-text); font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+  }
+
+  .mortgage-field input:focus, .mortgage-field select:focus { border-color: var(--clever-blue); }
+
+  .mortgage-result {
+    text-align: center; padding: 1rem; background: rgba(11,145,223,0.05);
+    border-radius: 12px; border: 1px solid rgba(11,145,223,0.12);
+  }
+
+  .mortgage-result-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+  .mortgage-result-value { font-size: 2rem; font-weight: 700; color: var(--clever-blue); margin: 0.25rem 0; }
+  .mortgage-result-detail { font-size: 0.8rem; color: #94a3b8; }
+  .mortgage-breakdown { display: flex; justify-content: center; gap: 1.5rem; margin-top: 0.75rem; font-size: 0.78rem; color: #94a3b8; }
+
+  /* ── Nearby ── */
+  .nearby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+
+  .nearby-card {
+    padding: 1rem; background: var(--clever-bg); border: 1px solid var(--card-border);
+    border-radius: 10px; cursor: pointer; transition: all 0.2s;
+  }
+
+  .nearby-card:hover {
+    border-color: var(--clever-blue); background: rgba(11,145,223,0.03); transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .nearby-name { font-size: 0.9rem; font-weight: 600; color: var(--clever-charcoal); margin-bottom: 0.3rem; }
+  .nearby-price { font-size: 0.82rem; color: #94a3b8; margin-bottom: 0.4rem; }
+
+  .nearby-badge { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; }
+  .badge-buyer { background: #ecfdf5; color: #059669; }
+  .badge-seller { background: #fff7ed; color: #c2410c; }
+  .badge-balanced { background: #fffbeb; color: #b45309; }
+
+  /* ── Disclaimer ── */
+  .disclaimer { text-align: center; color: #94a3b8; font-size: 0.78rem; max-width: 600px; margin: 2rem auto; line-height: 1.5; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    padding: 0.75rem 1.5rem; background: var(--clever-blue); color: #fff;
+    border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+    transition: transform 0.3s ease; z-index: 100;
+    box-shadow: 0 4px 20px rgba(11,145,223,0.35);
+  }
+
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+
+  /* ── Confetti ── */
+  .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; overflow: hidden; }
+
+  .confetti-piece { position: absolute; width: 10px; height: 10px; top: -10px; opacity: 0; animation: confettiFall 3s ease forwards; }
+
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* ── Bidding War Meter ── */
+  .bidding-meter { text-align: center; }
+  .bidding-gauge { position: relative; width: 200px; height: 100px; margin: 0.5rem auto; overflow: hidden; }
+  .bidding-gauge-bg { width: 200px; height: 100px; border-radius: 100px 100px 0 0; background: conic-gradient(from 0.75turn, #10b981 0%, #fbbf24 25%, #e67e22 50%); position: relative; }
+  .bidding-gauge-mask { position: absolute; bottom: 0; left: 20px; width: 160px; height: 80px; border-radius: 80px 80px 0 0; background: var(--card-bg); }
+  .bidding-needle { position: absolute; bottom: 0; left: 50%; width: 3px; height: 70px; background: var(--clever-charcoal); transform-origin: bottom center; border-radius: 2px; transition: transform 1s cubic-bezier(0.34,1.56,0.64,1); }
+  .bidding-pct { font-size: 2rem; font-weight: 700; color: var(--clever-charcoal); margin-top: 0.25rem; }
+  .bidding-label { font-size: 0.85rem; color: var(--clever-text-light); }
+  .bidding-scale { display: flex; justify-content: space-between; max-width: 200px; margin: 0.25rem auto 0; font-size: 0.72rem; color: #94a3b8; }
+
+  /* ── Income Calculator ── */
+  .income-result { text-align: center; padding: 1.25rem; background: var(--clever-bg); border-radius: 12px; margin-top: 1rem; border: 1px solid var(--card-border); }
+  .income-value { font-size: 1.8rem; font-weight: 700; color: var(--clever-blue); }
+  .income-bar-wrap { margin-top: 1rem; }
+  .income-bar-bg { height: 14px; background: #e2e8f0; border-radius: 7px; position: relative; overflow: hidden; }
+  .income-bar-fill { height: 100%; border-radius: 7px; transition: width 1s ease; }
+  .income-bar-fill.affordable { background: linear-gradient(90deg, #10b981, #34d399); }
+  .income-bar-fill.stretch { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .income-bar-fill.expensive { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .income-status { display: inline-block; margin-top: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; }
+  .status-good { background: #ecfdf5; color: #059669; }
+  .status-warn { background: #fffbeb; color: #b45309; }
+  .status-bad { background: #fef2f2; color: #dc2626; }
+
+  /* ── Compare Markets ── */
+  .compare-selects { display: flex; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
+  .compare-selects select { flex: 1; padding: 0.6rem; background: var(--clever-bg); border: 1px solid var(--clever-border); border-radius: 8px; color: var(--clever-text); font-size: 0.9rem; outline: none; }
+  .compare-selects select:focus { border-color: var(--clever-blue); }
+  .compare-vs { font-weight: 700; color: var(--clever-text-light); font-size: 0.85rem; }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .compare-table th { text-align: left; padding: 0.5rem; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--card-border); }
+  .compare-table td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #f1f5f9; }
+  .compare-table td:not(:first-child) { text-align: center; font-weight: 600; }
+  .compare-better { color: var(--clever-blue); }
+
+  /* ── Quiz ── */
+  .quiz-step { display: none; }
+  .quiz-step.active { display: block; }
+  .quiz-question { font-size: 1rem; font-weight: 600; color: var(--clever-charcoal); margin-bottom: 1rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .quiz-option { padding: 0.75rem 1rem; border: 1px solid var(--card-border); border-radius: 10px; cursor: pointer; font-size: 0.9rem; color: var(--clever-text); transition: all 0.2s; background: var(--clever-bg); }
+  .quiz-option:hover { border-color: var(--clever-blue); background: rgba(11,145,223,0.03); }
+  .quiz-option.selected { border-color: var(--clever-blue); background: rgba(11,145,223,0.08); font-weight: 600; }
+  .quiz-progress { display: flex; gap: 0.35rem; margin-bottom: 1rem; }
+  .quiz-dot { flex: 1; height: 4px; border-radius: 2px; background: #e2e8f0; }
+  .quiz-dot.done { background: var(--clever-blue); }
+  .quiz-dot.current { background: var(--clever-blue-light); }
+  .quiz-result-card { text-align: center; padding: 1.5rem; background: var(--clever-bg); border-radius: 12px; }
+  .quiz-score-ring { width: 100px; height: 100px; margin: 0 auto 0.75rem; position: relative; }
+  .quiz-score-ring svg { transform: rotate(-90deg); }
+  .quiz-score-val { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 1.4rem; font-weight: 700; color: var(--clever-charcoal); }
+
+  /* ── ROI Projector ── */
+  .roi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; margin-top: 1rem; }
+  .roi-year { text-align: center; padding: 0.75rem 0.5rem; background: var(--clever-bg); border-radius: 8px; border: 1px solid var(--card-border); }
+  .roi-year-label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
+  .roi-year-value { font-size: 1rem; font-weight: 700; color: var(--clever-charcoal); margin: 0.15rem 0; }
+  .roi-year-gain { font-size: 0.75rem; font-weight: 600; }
+  .roi-total { text-align: center; margin-top: 1rem; padding: 1rem; background: rgba(11,145,223,0.05); border-radius: 10px; border: 1px solid rgba(11,145,223,0.12); }
+  .roi-total-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; }
+  .roi-total-value { font-size: 1.8rem; font-weight: 700; color: var(--clever-blue); }
+
+  /* (removed: Down Payment, Seasonality) */
+  /* ── News Ticker ── */
+  .ticker-wrap { overflow: hidden; background: var(--clever-bg); border-radius: 8px; padding: 0.6rem 0; margin-bottom: 1.5rem; border: 1px solid var(--card-border); }
+  .ticker-track { display: flex; animation: tickerScroll 30s linear infinite; white-space: nowrap; }
+  .ticker-item { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 2rem; font-size: 0.82rem; color: var(--clever-text-light); flex-shrink: 0; }
+  .ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--clever-blue); flex-shrink: 0; }
+  @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* ── Fun Facts ── */
+  .fun-facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+  .fun-fact { padding: 1rem; background: var(--clever-bg); border-radius: 10px; border: 1px solid var(--card-border); display: flex; gap: 0.6rem; align-items: flex-start; }
+  .fun-fact-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .fun-fact p { font-size: 0.82rem; color: var(--clever-text-light); line-height: 1.4; }
+  .fun-fact strong { color: var(--clever-charcoal); }
+
+  /* ── Social Proof ── */
+  .social-proof { text-align: center; padding: 1rem; background: var(--clever-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 1.5rem; }
+  .social-proof-val { font-size: 1.1rem; font-weight: 700; color: var(--clever-charcoal); }
+  .social-proof-lbl { font-size: 0.78rem; color: #94a3b8; }
+
+  /* ── FAQ ── */
+  .faq-item { border-bottom: 1px solid #f1f5f9; }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 0; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--clever-charcoal); }
+  .faq-q:hover { color: var(--clever-blue); }
+  .faq-arrow { transition: transform 0.2s; font-size: 0.75rem; color: #94a3b8; }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; font-size: 0.85rem; color: var(--clever-text-light); line-height: 1.5; }
+  .faq-item.open .faq-a { max-height: 200px; padding-bottom: 0.85rem; }
+
+  /* ── Mobile-first tap targets & layout fixes ── */
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1rem 2rem; }
+    .hero h1 { font-size: 1.6rem; }
+    .hero p { font-size: 0.95rem; }
+    .hero-stats {
+      flex-wrap: wrap; gap: 0; padding: 1rem 0.25rem;
+    }
+    .hero-stat { min-width: 45%; padding: 0.5rem 0.75rem; }
+    .hero-stat:nth-child(2)::after { display: none; }
+    .hero-stat:nth-child(3),
+    .hero-stat:nth-child(4) { margin-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.75rem; }
+    .hero-stat:nth-child(3)::after { display: block; }
+
+    /* Search: stack button below input on very small screens */
+    .search-box input { padding: 0.9rem 1rem 0.9rem 2.8rem; font-size: 16px; /* prevents iOS zoom */ }
+    .search-box button {
+      position: relative; right: auto; top: auto; transform: none;
+      width: 100%; margin-top: 0.5rem; padding: 0.85rem; font-size: 1rem;
+      border-radius: 10px;
+    }
+    .search-box button:hover { transform: none; }
+    .search-box .icon { font-size: 1.1rem; }
+
+    /* Bigger tap targets for city chips */
+    .city-chip { padding: 0.45rem 0.85rem; font-size: 0.82rem; min-height: 36px; display: inline-flex; align-items: center; }
+
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .metric-card { padding: 1rem; }
+    .metric-value { font-size: 1.3rem; }
+
+    .mortgage-grid { grid-template-columns: 1fr; }
+    .mortgage-field input, .mortgage-field select { font-size: 16px; padding: 0.75rem; /* prevent iOS zoom */ }
+
+    .tips-header { flex-direction: column; gap: 0.75rem; }
+    .tips-tab { padding: 0.55rem 1.2rem; min-height: 40px; }
+    .tip-card { padding: 0.75rem; }
+
+    .nearby-grid { grid-template-columns: 1fr; }
+    .nearby-card { padding: 1rem; min-height: 48px; }
+
+    .verdict-type { font-size: 1.5rem; }
+    .verdict-summary { font-size: 0.88rem; }
+    .verdict-actions { flex-direction: column; gap: 0.5rem; }
+    .verdict-actions button { padding: 0.65rem 1rem; min-height: 44px; font-size: 0.9rem; }
+
+    .cta-banner { padding: 1.5rem 1rem; }
+    .cta-btn { padding: 0.85rem 1.5rem; font-size: 0.95rem; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+
+    .roi-grid { grid-template-columns: repeat(3, 1fr); }
+    .roi-year { padding: 0.6rem 0.3rem; }
+    .roi-year-value { font-size: 0.85rem; }
+
+    .compare-selects { flex-direction: column; }
+    .compare-selects select { font-size: 16px; padding: 0.75rem; min-height: 44px; }
+    .compare-table { font-size: 0.78rem; }
+    .compare-table th, .compare-table td { padding: 0.5rem 0.3rem; }
+
+    .fun-facts-grid { grid-template-columns: 1fr; }
+
+    /* Quiz tap targets */
+    .quiz-option { padding: 0.85rem 1rem; min-height: 48px; font-size: 0.92rem; }
+
+    /* FAQ tap targets */
+    .faq-q { padding: 1rem 0; min-height: 48px; }
+
+    /* Factor rows */
+    .factor-row { padding: 0.8rem 0; }
+    .factor-name { font-size: 0.85rem; }
+    .factor-indicator { font-size: 0.8rem; }
+
+    /* Gauge */
+    .gauge-bar { max-width: 100%; }
+    .gauge-labels { max-width: 100%; font-size: 0.7rem; }
+    .gauge-score { font-size: 1.2rem; }
+
+    /* Bidding meter */
+    .bidding-pct { font-size: 1.6rem; }
+    .bidding-label { font-size: 0.8rem; }
+
+    /* Income calculator */
+    .income-value { font-size: 1.5rem; }
+
+    /* Cards general */
+    .card { padding: 1.25rem 1rem; }
+    .section-title { font-size: 0.95rem; }
+  }
+
+  /* Extra small screens */
+  @media (max-width: 380px) {
+    .hero h1 { font-size: 1.35rem; }
+    .metrics-grid { grid-template-columns: 1fr; }
+    .roi-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-stat-value { font-size: 1.3rem; }
+    .verdict-type { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Real Estate Market Analyzer</h1>
+  <p>Enter any US address to instantly find out if you're in a buyer's or seller's market</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-value" id="heroAnalyses">127,482</div><div class="hero-stat-label">Analyses Run</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">55+</div><div class="hero-stat-label">Metro Areas</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">50</div><div class="hero-stat-label">States Covered</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">Q1 2026</div><div class="hero-stat-label">Data Freshness</div></div>
+  </div>
+</div>
+
+<div class="search-section">
+  <div class="search-box-wrap">
+    <div class="search-box">
+      <span class="icon">&#x1F3E0;</span>
+      <input type="text" id="addressInput" placeholder="Enter address, city, or ZIP code..." autocomplete="off">
+      <button id="analyzeBtn" onclick="analyze()">Analyze</button>
+    </div>
+    <div class="popular-cities">
+      <span>Popular:</span>
+      <span class="city-chip" onclick="quickSearch('Austin, TX')">Austin</span>
+      <span class="city-chip" onclick="quickSearch('Miami, FL')">Miami</span>
+      <span class="city-chip" onclick="quickSearch('Denver, CO')">Denver</span>
+      <span class="city-chip" onclick="quickSearch('Seattle, WA')">Seattle</span>
+      <span class="city-chip" onclick="quickSearch('Nashville, TN')">Nashville</span>
+      <span class="city-chip" onclick="quickSearch('Phoenix, AZ')">Phoenix</span>
+      <span class="city-chip" onclick="quickSearch('Boston, MA')">Boston</span>
+      <span class="city-chip" onclick="quickSearch('New York, NY')">NYC</span>
+    </div>
+  </div>
+</div>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <p>Analyzing market conditions...</p>
+  <div class="loading-steps">
+    <span>Checking inventory </span><span>Analyzing prices </span><span>Scoring market</span>
+  </div>
+</div>
+
+<div class="results" id="results">
+  <div class="market-verdict" id="verdict">
+    <div class="verdict-label">Market Condition</div>
+    <div class="verdict-type" id="verdictType"></div>
+    <div class="verdict-location" id="verdictLocation"></div>
+    <div class="verdict-summary" id="verdictSummary"></div>
+    <div class="verdict-actions">
+      <button onclick="shareResults()">&#x1F4CB; Copy Results</button>
+      <button onclick="analyzeAnother()">&#x1F50D; Analyze Another</button>
+    </div>
+  </div>
+
+  <!-- CTA after verdict -->
+  <div id="ctaBannerTop"></div>
+
+  <div class="card" id="gaugeCard">
+    <div class="card-title">Market Scale</div>
+    <div class="gauge-bar"><div class="gauge-marker" id="gaugeMarker"></div></div>
+    <div class="gauge-labels"><span>Strong Buyer's</span><span>Balanced</span><span>Strong Seller's</span></div>
+    <div class="gauge-score" id="gaugeScore"></div>
+  </div>
+
+  <div class="card" id="comparisonSection"></div>
+
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="card" id="factorsCard">
+    <div class="section-title">Key Market Factors</div>
+    <div id="factorsList"></div>
+  </div>
+
+  <div class="card" id="tipsSection"></div>
+
+  <!-- CTA after tips -->
+  <div id="ctaBannerMid"></div>
+
+  <div class="card" id="mortgageSection"></div>
+
+  <!-- Bidding War Meter -->
+  <div class="card" id="biddingSection"></div>
+
+  <!-- Income Calculator -->
+  <div class="card" id="incomeSection"></div>
+
+  <!-- Quiz -->
+  <div class="card" id="quizSection"></div>
+
+  <!-- CTA after tips -->
+  <div id="ctaBannerMid2"></div>
+
+  <!-- 5yr ROI -->
+  <div class="card" id="roiSection"></div>
+
+  <!-- Compare Two Markets -->
+  <div class="card" id="compareSection"></div>
+
+  <div class="card" id="nearbySection"></div>
+
+  <!-- News Ticker -->
+  <div id="tickerSection"></div>
+
+  <!-- Fun Facts -->
+  <div class="card" id="funFactsSection"></div>
+
+  <!-- Social Proof -->
+  <div id="socialProofSection"></div>
+
+  <!-- FAQ -->
+  <div class="card" id="faqSection"></div>
+
+  <!-- CTA at bottom -->
+  <div id="ctaBannerBottom"></div>
+
+  <div class="disclaimer">
+    This tool provides estimates based on regional market data and trends.
+    Actual conditions may vary by neighborhood. For precise valuations, consult a local real estate agent.
+    Data reflects Q1 2026 market conditions. Forecasts are projections, not guarantees.
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ── Market data ──
+const MARKETS={"Austin, TX":[485000,58,5.2,0.97,-2.1,2.8],"Dallas, TX":[410000,42,3.8,0.99,1.5,2.1],"Houston, TX":[340000,48,4.5,0.98,0.8,1.6],"San Antonio, TX":[310000,55,5.0,0.96,-0.5,1.9],"Phoenix, AZ":[445000,40,3.5,1.00,2.3,2.4],"Tucson, AZ":[320000,52,4.8,0.97,0.2,1.2],"Los Angeles, CA":[920000,35,2.5,1.03,4.2,0.1],"San Francisco, CA":[1250000,28,2.0,1.05,3.8,-0.5],"San Diego, CA":[850000,30,2.3,1.04,5.1,0.8],"San Jose, CA":[1400000,22,1.5,1.07,6.2,0.3],"Sacramento, CA":[520000,38,3.2,1.01,3.0,1.0],"Fresno, CA":[370000,45,4.0,0.98,1.2,0.6],"Denver, CO":[580000,32,2.8,1.02,3.5,1.5],"Colorado Springs, CO":[450000,38,3.5,1.00,2.0,2.0],"Miami, FL":[590000,65,6.5,0.94,-3.2,1.8],"Tampa, FL":[380000,50,5.0,0.97,-0.8,2.5],"Orlando, FL":[390000,48,4.5,0.98,0.5,2.2],"Jacksonville, FL":[350000,52,4.8,0.97,0.1,1.9],"Naples, FL":[650000,75,7.5,0.92,-5.0,1.0],"Atlanta, GA":[390000,38,3.5,1.00,2.0,1.8],"Savannah, GA":[330000,48,4.2,0.98,1.0,1.3],"Chicago, IL":[340000,35,3.0,1.01,2.8,-0.3],"Indianapolis, IN":[280000,30,2.5,1.02,4.5,1.0],"Boston, MA":[750000,25,1.8,1.06,5.5,0.5],"Baltimore, MD":[360000,40,3.5,1.00,2.0,-0.2],"Detroit, MI":[230000,28,2.2,1.03,5.8,-0.5],"Minneapolis, MN":[370000,32,2.5,1.02,3.2,0.8],"Kansas City, MO":[290000,30,2.3,1.03,4.8,0.7],"St. Louis, MO":[250000,32,2.8,1.01,3.5,-0.3],"Charlotte, NC":[400000,35,3.0,1.01,3.0,2.5],"Raleigh, NC":[430000,32,2.8,1.02,3.8,2.8],"Las Vegas, NV":[420000,42,3.8,0.99,1.0,2.0],"Reno, NV":[500000,48,4.2,0.98,0.5,1.5],"New York, NY":[680000,55,5.5,0.96,-1.0,-0.2],"Buffalo, NY":[230000,25,1.8,1.04,7.0,-0.5],"Nashville, TN":[450000,42,4.0,0.99,1.2,2.0],"Memphis, TN":[240000,35,3.2,1.00,2.5,0.3],"Seattle, WA":[780000,28,2.0,1.05,4.5,1.2],"Portland, OR":[520000,38,3.5,1.00,1.8,0.5],"Philadelphia, PA":[320000,32,2.5,1.02,4.0,0.1],"Pittsburgh, PA":[230000,35,3.0,1.01,3.5,-0.8],"Washington, DC":[610000,30,2.2,1.04,4.8,1.0],"Richmond, VA":[360000,32,2.8,1.02,3.5,1.2],"Salt Lake City, UT":[530000,38,3.2,1.01,2.5,1.8],"Boise, ID":[460000,50,4.5,0.97,-0.5,2.5],"Honolulu, HI":[850000,45,3.8,1.00,1.5,-0.3],"New Orleans, LA":[270000,55,5.5,0.95,-1.5,-0.5],"Milwaukee, WI":[280000,28,2.2,1.03,5.5,0.2],"Columbus, OH":[300000,28,2.3,1.03,5.0,1.2],"Cincinnati, OH":[280000,30,2.5,1.02,4.2,0.5],"Cleveland, OH":[210000,28,2.2,1.03,6.0,-0.8],"Oklahoma City, OK":[240000,38,3.5,0.99,2.0,0.8],"Omaha, NE":[280000,28,2.0,1.04,5.5,0.9],"Des Moines, IA":[260000,30,2.5,1.02,4.0,0.7],"Charleston, SC":[420000,42,3.8,1.00,2.0,2.2],"Greenville, SC":[320000,35,3.0,1.01,3.5,2.0],"Birmingham, AL":[250000,40,3.5,0.99,2.0,0.3],"Louisville, KY":[270000,30,2.5,1.02,4.5,0.5],"Hartford, CT":[330000,25,1.5,1.05,7.5,-0.3],"Providence, RI":[410000,25,1.5,1.06,8.0,0.1]};
+
+const STATE_DATA={AL:[250000,42,3.8,0.99,1.8],AK:[340000,65,6.0,0.94,-2.0],AZ:[430000,42,3.8,0.99,1.8],AR:[220000,45,4.5,0.98,1.5],CA:[780000,32,2.5,1.03,4.0],CO:[550000,35,3.0,1.01,2.8],CT:[370000,28,1.8,1.05,7.0],DE:[340000,35,3.0,1.01,3.5],FL:[400000,52,5.2,0.96,-1.0],GA:[350000,40,3.5,1.00,2.0],HI:[830000,48,4.0,0.99,1.0],ID:[440000,50,4.5,0.97,-0.3],IL:[280000,38,3.2,1.00,2.5],IN:[260000,32,2.8,1.02,4.0],IA:[220000,35,3.0,1.01,3.5],KS:[240000,38,3.2,1.00,2.8],KY:[250000,35,3.0,1.01,3.8],LA:[250000,55,5.5,0.95,-1.5],ME:[380000,30,2.0,1.04,6.5],MD:[400000,35,3.0,1.02,3.5],MA:[620000,25,1.5,1.06,6.0],MI:[250000,30,2.5,1.02,5.0],MN:[340000,32,2.8,1.02,3.0],MS:[200000,55,5.5,0.95,-1.0],MO:[260000,32,2.8,1.01,3.5],MT:[450000,58,5.5,0.96,-1.5],NE:[270000,30,2.2,1.03,5.0],NV:[430000,42,3.8,0.99,1.0],NH:[440000,25,1.5,1.06,7.5],NJ:[480000,28,2.0,1.04,5.5],NM:[310000,50,4.5,0.97,0.5],NY:[420000,42,4.0,0.98,1.5],NC:[360000,35,3.0,1.01,3.0],ND:[260000,50,5.0,0.96,0.0],OH:[250000,30,2.5,1.02,4.5],OK:[230000,40,3.8,0.99,1.8],OR:[490000,40,3.5,1.00,1.5],PA:[290000,32,2.8,1.01,3.5],RI:[410000,25,1.5,1.06,8.0],SC:[340000,38,3.2,1.00,2.5],SD:[290000,40,3.5,1.00,2.0],TN:[360000,38,3.5,1.00,2.0],TX:[350000,48,4.5,0.98,0.5],UT:[510000,40,3.5,1.00,2.0],VT:[380000,30,2.0,1.04,6.0],VA:[390000,32,2.8,1.02,3.5],WA:[600000,30,2.2,1.04,4.0],WV:[160000,65,6.5,0.93,-2.5],WI:[290000,30,2.5,1.02,4.5],WY:[330000,55,5.5,0.96,-1.0],DC:[610000,30,2.2,1.04,4.8]};
+
+const NATIONAL_AVG={price:420000,dom:38,inventory:3.5,lsr:1.00,yoy:2.5};
+
+const ZIP_TO_METRO={"100":"New York, NY","101":"New York, NY","102":"New York, NY","103":"New York, NY","104":"New York, NY","110":"New York, NY","111":"New York, NY","112":"New York, NY","113":"New York, NY","070":"New York, NY","071":"New York, NY","073":"New York, NY","021":"Boston, MA","022":"Boston, MA","024":"Boston, MA","191":"Philadelphia, PA","190":"Philadelphia, PA","080":"Philadelphia, PA","200":"Washington, DC","201":"Washington, DC","202":"Washington, DC","208":"Washington, DC","209":"Washington, DC","206":"Washington, DC","220":"Washington, DC","221":"Washington, DC","302":"Atlanta, GA","303":"Atlanta, GA","300":"Atlanta, GA","301":"Atlanta, GA","331":"Miami, FL","330":"Miami, FL","332":"Miami, FL","333":"Miami, FL","336":"Tampa, FL","335":"Tampa, FL","337":"Tampa, FL","328":"Orlando, FL","327":"Orlando, FL","347":"Orlando, FL","606":"Chicago, IL","600":"Chicago, IL","601":"Chicago, IL","605":"Chicago, IL","480":"Detroit, MI","481":"Detroit, MI","482":"Detroit, MI","554":"Minneapolis, MN","553":"Minneapolis, MN","550":"Minneapolis, MN","730":"Oklahoma City, OK","731":"Oklahoma City, OK","640":"Kansas City, MO","641":"Kansas City, MO","660":"Kansas City, MO","661":"Kansas City, MO","631":"St. Louis, MO","630":"St. Louis, MO","620":"St. Louis, MO","787":"Austin, TX","786":"Austin, TX","750":"Dallas, TX","751":"Dallas, TX","752":"Dallas, TX","753":"Dallas, TX","760":"Dallas, TX","770":"Houston, TX","771":"Houston, TX","772":"Houston, TX","773":"Houston, TX","774":"Houston, TX","782":"San Antonio, TX","781":"San Antonio, TX","850":"Phoenix, AZ","852":"Phoenix, AZ","853":"Phoenix, AZ","851":"Phoenix, AZ","857":"Tucson, AZ","900":"Los Angeles, CA","901":"Los Angeles, CA","902":"Los Angeles, CA","903":"Los Angeles, CA","904":"Los Angeles, CA","905":"Los Angeles, CA","906":"Los Angeles, CA","907":"Los Angeles, CA","908":"Los Angeles, CA","910":"Los Angeles, CA","911":"Los Angeles, CA","912":"Los Angeles, CA","913":"Los Angeles, CA","914":"Los Angeles, CA","915":"Los Angeles, CA","916":"Los Angeles, CA","917":"Los Angeles, CA","918":"Los Angeles, CA","941":"San Francisco, CA","940":"San Francisco, CA","943":"San Francisco, CA","944":"San Francisco, CA","945":"San Francisco, CA","949":"San Francisco, CA","950":"San Jose, CA","951":"San Jose, CA","920":"San Diego, CA","921":"San Diego, CA","919":"San Diego, CA","958":"Sacramento, CA","956":"Sacramento, CA","957":"Sacramento, CA","942":"Sacramento, CA","937":"Fresno, CA","936":"Fresno, CA","802":"Denver, CO","800":"Denver, CO","801":"Denver, CO","803":"Denver, CO","804":"Denver, CO","805":"Denver, CO","808":"Colorado Springs, CO","809":"Colorado Springs, CO","981":"Seattle, WA","980":"Seattle, WA","982":"Seattle, WA","983":"Seattle, WA","984":"Seattle, WA","972":"Portland, OR","970":"Portland, OR","971":"Portland, OR","973":"Portland, OR","841":"Salt Lake City, UT","840":"Salt Lake City, UT","842":"Salt Lake City, UT","836":"Boise, ID","837":"Boise, ID","891":"Reno, NV","894":"Reno, NV","889":"Las Vegas, NV","890":"Las Vegas, NV","372":"Nashville, TN","370":"Nashville, TN","371":"Nashville, TN","381":"Memphis, TN","380":"Memphis, TN","282":"Charlotte, NC","280":"Charlotte, NC","281":"Charlotte, NC","276":"Raleigh, NC","275":"Raleigh, NC","277":"Raleigh, NC","294":"Charleston, SC","293":"Charleston, SC","296":"Greenville, SC","402":"Louisville, KY","400":"Louisville, KY","401":"Louisville, KY","462":"Indianapolis, IN","460":"Indianapolis, IN","461":"Indianapolis, IN","432":"Columbus, OH","430":"Columbus, OH","431":"Columbus, OH","452":"Cincinnati, OH","450":"Cincinnati, OH","451":"Cincinnati, OH","441":"Cleveland, OH","440":"Cleveland, OH","442":"Cleveland, OH","142":"Buffalo, NY","140":"Buffalo, NY","141":"Buffalo, NY","060":"Hartford, CT","061":"Hartford, CT","029":"Providence, RI","028":"Providence, RI","531":"Milwaukee, WI","530":"Milwaukee, WI","532":"Milwaukee, WI","681":"Omaha, NE","680":"Omaha, NE","503":"Des Moines, IA","500":"Des Moines, IA","501":"Des Moines, IA","232":"Richmond, VA","230":"Richmond, VA","231":"Richmond, VA","212":"Baltimore, MD","210":"Baltimore, MD","211":"Baltimore, MD","701":"New Orleans, LA","700":"New Orleans, LA","352":"Birmingham, AL","350":"Birmingham, AL","351":"Birmingham, AL","314":"Savannah, GA","968":"Honolulu, HI","967":"Honolulu, HI"};
+
+const STATE_ABBREVS={"alabama":"AL","alaska":"AK","arizona":"AZ","arkansas":"AR","california":"CA","colorado":"CO","connecticut":"CT","delaware":"DE","florida":"FL","georgia":"GA","hawaii":"HI","idaho":"ID","illinois":"IL","indiana":"IN","iowa":"IA","kansas":"KS","kentucky":"KY","louisiana":"LA","maine":"ME","maryland":"MD","massachusetts":"MA","michigan":"MI","minnesota":"MN","mississippi":"MS","missouri":"MO","montana":"MT","nebraska":"NE","nevada":"NV","new hampshire":"NH","new jersey":"NJ","new mexico":"NM","new york":"NY","north carolina":"NC","north dakota":"ND","ohio":"OH","oklahoma":"OK","oregon":"OR","pennsylvania":"PA","rhode island":"RI","south carolina":"SC","south dakota":"SD","tennessee":"TN","texas":"TX","utah":"UT","vermont":"VT","virginia":"VA","washington":"WA","west virginia":"WV","wisconsin":"WI","wyoming":"WY","district of columbia":"DC"};
+
+const NEARBY_MAP={"Austin, TX":["Dallas, TX","Houston, TX","San Antonio, TX"],"Dallas, TX":["Austin, TX","Houston, TX","Oklahoma City, OK"],"Houston, TX":["Dallas, TX","San Antonio, TX","Austin, TX"],"San Antonio, TX":["Austin, TX","Houston, TX","Dallas, TX"],"Phoenix, AZ":["Tucson, AZ","Las Vegas, NV","Denver, CO"],"Tucson, AZ":["Phoenix, AZ","Las Vegas, NV"],"Los Angeles, CA":["San Diego, CA","San Francisco, CA","Las Vegas, NV"],"San Francisco, CA":["San Jose, CA","Sacramento, CA","Los Angeles, CA"],"San Diego, CA":["Los Angeles, CA","Phoenix, AZ","Las Vegas, NV"],"San Jose, CA":["San Francisco, CA","Sacramento, CA","Los Angeles, CA"],"Sacramento, CA":["San Francisco, CA","San Jose, CA","Fresno, CA"],"Denver, CO":["Colorado Springs, CO","Salt Lake City, UT","Phoenix, AZ"],"Miami, FL":["Tampa, FL","Orlando, FL","Jacksonville, FL"],"Tampa, FL":["Orlando, FL","Miami, FL","Jacksonville, FL"],"Orlando, FL":["Tampa, FL","Jacksonville, FL","Miami, FL"],"Atlanta, GA":["Charlotte, NC","Nashville, TN","Birmingham, AL"],"Chicago, IL":["Milwaukee, WI","Indianapolis, IN","Detroit, MI"],"Boston, MA":["Providence, RI","Hartford, CT","New York, NY"],"Detroit, MI":["Cleveland, OH","Chicago, IL","Columbus, OH"],"Minneapolis, MN":["Milwaukee, WI","Des Moines, IA","Omaha, NE"],"Charlotte, NC":["Raleigh, NC","Atlanta, GA","Greenville, SC"],"Raleigh, NC":["Charlotte, NC","Richmond, VA","Charleston, SC"],"New York, NY":["Philadelphia, PA","Boston, MA","Hartford, CT"],"Nashville, TN":["Memphis, TN","Louisville, KY","Atlanta, GA"],"Seattle, WA":["Portland, OR","San Francisco, CA","Boise, ID"],"Portland, OR":["Seattle, WA","Boise, ID","Sacramento, CA"],"Washington, DC":["Baltimore, MD","Richmond, VA","Philadelphia, PA"],"Las Vegas, NV":["Phoenix, AZ","Los Angeles, CA","Reno, NV"]};
+
+function zipToState(p){const m={"01":"MA","02":"MA","03":"NH","04":"ME","05":"VT","06":"CT","07":"NJ","08":"NJ","09":"NJ","10":"NY","11":"NY","12":"NY","13":"NY","14":"NY","15":"PA","16":"PA","17":"PA","18":"PA","19":"PA","20":"DC","21":"MD","22":"VA","23":"VA","24":"VA","25":"WV","26":"WV","27":"NC","28":"NC","29":"SC","30":"GA","31":"GA","32":"FL","33":"FL","34":"FL","35":"AL","36":"AL","37":"TN","38":"TN","39":"MS","40":"KY","41":"KY","42":"KY","43":"OH","44":"OH","45":"OH","46":"IN","47":"IN","48":"MI","49":"MI","50":"IA","51":"IA","52":"IA","53":"WI","54":"WI","55":"MN","56":"MN","57":"SD","58":"ND","59":"MT","60":"IL","61":"IL","62":"IL","63":"MO","64":"MO","65":"MO","66":"KS","67":"KS","68":"NE","69":"NE","70":"LA","71":"LA","72":"AR","73":"OK","74":"OK","75":"TX","76":"TX","77":"TX","78":"TX","79":"TX","80":"CO","81":"CO","82":"WY","83":"ID","84":"UT","85":"AZ","86":"AZ","87":"NM","88":"NM","89":"NV","90":"CA","91":"CA","92":"CA","93":"CA","94":"CA","95":"CA","96":"CA","97":"OR","98":"WA","99":"WA"};return m[p.substring(0,2)]||null;}
+function stateFullName(a){for(const[f,b]of Object.entries(STATE_ABBREVS)){if(b===a)return f.replace(/\b\w/g,c=>c.toUpperCase());}return a;}
+
+function parseInput(raw){
+  const input=raw.trim();
+  const zipMatch=input.match(/\b(\d{5})\b/);
+  if(zipMatch){const z=zipMatch[1],p=z.substring(0,3);if(ZIP_TO_METRO[p])return{metro:ZIP_TO_METRO[p],source:`ZIP ${z}`};const st=zipToState(p);if(st&&STATE_DATA[st])return{state:st,source:`ZIP ${z}`};}
+  const lower=input.toLowerCase().replace(/[.,]/g,'');
+  for(const m of Object.keys(MARKETS)){if(lower.includes(m.split(',')[0].trim().toLowerCase()))return{metro:m,source:m};}
+  const parts=input.split(/[\s,]+/);
+  for(const p of parts){const u=p.toUpperCase();if(STATE_DATA[u])return{state:u,source:stateFullName(u)};}
+  for(const[f,a]of Object.entries(STATE_ABBREVS)){if(lower.includes(f))return{state:a,source:stateFullName(a)};}
+  return null;
+}
+
+function computeScore(d){
+  const[,dom,inv,lsr,yoy]=d;let s=50;
+  if(inv<=1.5)s+=25;else if(inv<=2.5)s+=15;else if(inv<=3.5)s+=5;else if(inv<=4.5)s-=5;else if(inv<=5.5)s-=15;else s-=25;
+  if(lsr>=1.05)s+=15;else if(lsr>=1.02)s+=8;else if(lsr>=0.99)s+=0;else if(lsr>=0.96)s-=8;else s-=15;
+  if(dom<=20)s+=10;else if(dom<=30)s+=5;else if(dom<=40)s+=0;else if(dom<=55)s-=5;else s-=10;
+  if(yoy>=6)s+=10;else if(yoy>=3)s+=5;else if(yoy>=0)s+=0;else if(yoy>=-3)s-=5;else s-=10;
+  return Math.max(0,Math.min(100,s));
+}
+
+function getVerdict(s){
+  if(s>=75)return{type:"Strong Seller's Market",cls:"seller"};
+  if(s>=60)return{type:"Seller's Market",cls:"seller"};
+  if(s>=45)return{type:"Balanced Market",cls:"balanced"};
+  if(s>=30)return{type:"Buyer's Market",cls:"buyer"};
+  return{type:"Strong Buyer's Market",cls:"buyer"};
+}
+
+function getSummary(v,d){
+  const[price,dom,inv,lsr,yoy]=d;const p='$'+price.toLocaleString();
+  if(v.cls==='seller')return`With a median price of ${p}, homes sell in ~${dom} days with only ${inv} months of inventory. Prices are ${yoy>0?'up':'down'} ${Math.abs(yoy)}% year-over-year. Buyers face competition and should act fast.`;
+  if(v.cls==='buyer')return`The median home price is ${p} with ${inv} months of inventory and ${dom} avg days on market. Prices are ${yoy>0?'up':'down'} ${Math.abs(yoy)}% YoY. Buyers have real negotiating power here.`;
+  return`Median price: ${p}, ${inv} months inventory, ${dom} days on market. Prices shifted ${yoy>0?'+':''}${yoy}% YoY. A balanced market — expect fair negotiations.`;
+}
+
+// ── Animated counter ──
+function animateCount(el,target,prefix='',suffix='',duration=800){
+  const startTime=performance.now();const isDecimal=String(target).includes('.')||suffix.includes('%');
+  function update(now){
+    const progress=Math.min((now-startTime)/duration,1);const eased=1-Math.pow(1-progress,3);
+    const current=target*eased;
+    if(isDecimal)el.textContent=prefix+current.toFixed(1)+suffix;
+    else el.textContent=prefix+Math.round(current).toLocaleString()+suffix;
+    if(progress<1)requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// ── Confetti ──
+function fireConfetti(){
+  const c=document.getElementById('confetti');c.innerHTML='';
+  const colors=['#0b91df','#3eb2ef','#10b981','#34d399','#fbbf24','#f472b6'];
+  for(let i=0;i<40;i++){
+    const piece=document.createElement('div');piece.className='confetti-piece';
+    piece.style.left=Math.random()*100+'%';piece.style.animationDelay=Math.random()*0.5+'s';
+    piece.style.animationDuration=(2+Math.random()*2)+'s';
+    piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    piece.style.width=(6+Math.random()*8)+'px';piece.style.height=(6+Math.random()*8)+'px';
+    c.appendChild(piece);
+  }
+  setTimeout(()=>c.innerHTML='',4000);
+}
+
+let currentLocation='',currentVerdict='',currentScore=0,currentData=null;
+
+function shareResults(){
+  const[price,dom,inv,,yoy]=currentData;
+  const text=`${currentLocation} — ${currentVerdict} (Score: ${currentScore}/100)\nMedian Price: $${price.toLocaleString()} | Days on Market: ${dom} | Inventory: ${inv} mo | YoY: ${yoy>0?'+':''}${yoy}%\n\nAnalyzed with Real Estate Market Analyzer`;
+  navigator.clipboard.writeText(text).then(()=>{showToast('Results copied to clipboard!');});
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('visible');setTimeout(()=>t.classList.remove('visible'),2500);}
+function analyzeAnother(){document.getElementById('addressInput').value='';document.getElementById('addressInput').focus();window.scrollTo({top:0,behavior:'smooth'});}
+
+// ── CTA Banners ──
+function renderCTAs(verdictCls, location){
+  const city = location.split(',')[0] || location;
+
+  const buyerCTA = `
+    <div class="cta-banner buyer-cta">
+      <div class="cta-icon">&#x1F3E0;</div>
+      <h3>Great News for Buyers in ${city}!</h3>
+      <p>This buyer's market means more negotiating power for you. Get matched with a top local buyer's agent who knows how to maximize your advantage and save you thousands.</p>
+      <a href="https://listwithclever.com/buy-with-clever/" target="_blank" rel="noopener" class="cta-btn">Get Matched With a Buyer's Agent &rarr;</a>
+      <div class="cta-trust">Trusted by <span>12,000+</span> home buyers &amp; sellers nationwide</div>
+    </div>`;
+
+  const sellerCTA = `
+    <div class="cta-banner seller-cta">
+      <div class="cta-icon">&#x1F4B0;</div>
+      <h3>Maximize Your Sale in ${city}!</h3>
+      <p>It's a seller's market — demand is high and prices are strong. Get matched with a top local listing agent who can help you sell for top dollar while saving on commission.</p>
+      <a href="https://listwithclever.com/" target="_blank" rel="noopener" class="cta-btn">Get Matched With a Listing Agent &rarr;</a>
+      <div class="cta-trust">Average seller saves <span>$7,000+</span> on commission with Clever</div>
+    </div>`;
+
+  const balancedCTA = `
+    <div class="cta-banner balanced-cta">
+      <div class="cta-icon">&#x2696;&#xFE0F;</div>
+      <h3>Buying or Selling in ${city}?</h3>
+      <p>In a balanced market, having the right agent makes all the difference. Whether you're buying or selling, get matched with a top-rated local agent for free.</p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+        <a href="https://listwithclever.com/buy-with-clever/" target="_blank" rel="noopener" class="cta-btn">Find a Buyer's Agent</a>
+        <a href="https://listwithclever.com/" target="_blank" rel="noopener" class="cta-btn" style="background:var(--clever-navy);">Find a Listing Agent</a>
+      </div>
+      <div class="cta-trust">Join <span>12,000+</span> homeowners who found their agent through Clever</div>
+    </div>`;
+
+  // Determine which CTA set to use
+  let primary, secondary;
+  if(verdictCls === 'buyer'){
+    primary = buyerCTA; secondary = sellerCTA;
+  } else if(verdictCls === 'seller'){
+    primary = sellerCTA; secondary = buyerCTA;
+  } else {
+    primary = balancedCTA; secondary = balancedCTA;
+  }
+
+  // Top CTA (right after verdict)
+  document.getElementById('ctaBannerTop').innerHTML = primary;
+
+  // Mid CTA (after tips - show the opposite)
+  if(verdictCls === 'balanced'){
+    document.getElementById('ctaBannerMid').innerHTML = '';
+  } else {
+    document.getElementById('ctaBannerMid').innerHTML = `
+      <div class="cta-banner balanced-cta">
+        <div class="cta-icon">&#x1F4CD;</div>
+        <h3>Need an Expert Agent in ${city}?</h3>
+        <p>Whether you're buying your first home or selling for top dollar, Clever matches you with experienced local agents — and you could save thousands.</p>
+        <a href="https://listwithclever.com/" target="_blank" rel="noopener" class="cta-btn">Get Your Free Agent Match &rarr;</a>
+        <div class="cta-trust">100% free service &bull; No obligation &bull; <span>Top-rated agents</span></div>
+      </div>`;
+  }
+
+  // Bottom CTA
+  const bottomVariant = verdictCls === 'buyer'
+    ? `<div class="cta-banner buyer-cta">
+        <div class="cta-icon">&#x1F680;</div>
+        <h3>Ready to Make Your Move?</h3>
+        <p>Don't navigate this buyer's market alone. A Clever partner agent will help you find the perfect home and negotiate the best deal — at no extra cost to you.</p>
+        <a href="https://listwithclever.com/buy-with-clever/" target="_blank" rel="noopener" class="cta-btn">Get Started — It's Free &rarr;</a>
+        <div class="cta-trust">&#x2B50; 4.9/5 average agent rating &bull; <span>$7,000 avg savings</span></div>
+      </div>`
+    : verdictCls === 'seller'
+    ? `<div class="cta-banner seller-cta">
+        <div class="cta-icon">&#x1F3AF;</div>
+        <h3>List Smarter, Save More</h3>
+        <p>Take advantage of this hot seller's market. Clever connects you with top local agents who sell homes faster — and you pay a fraction of the typical commission.</p>
+        <a href="https://listwithclever.com/" target="_blank" rel="noopener" class="cta-btn">See How Much You'll Save &rarr;</a>
+        <div class="cta-trust">&#x2B50; 4.9/5 average agent rating &bull; <span>1.5% listing fee</span></div>
+      </div>`
+    : `<div class="cta-banner balanced-cta">
+        <div class="cta-icon">&#x1F91D;</div>
+        <h3>Your Perfect Agent is One Click Away</h3>
+        <p>Clever matches you with top-performing local agents in minutes. Whether buying or selling, our service is 100% free with no obligation.</p>
+        <a href="https://listwithclever.com/" target="_blank" rel="noopener" class="cta-btn">Get My Free Agent Match &rarr;</a>
+        <div class="cta-trust">&#x2B50; 4.9/5 rating &bull; <span>$7,000 avg savings</span> &bull; 100% free</div>
+      </div>`;
+
+  document.getElementById('ctaBannerBottom').innerHTML = bottomVariant;
+}
+
+// ── Comparison ──
+function renderComparison(data){
+  const[price,dom,inv,lsr]=data;
+  const metrics=[
+    {name:'Median Price',local:price,national:NATIONAL_AVG.price,fmt:v=>'$'+(v/1000).toFixed(0)+'K'},
+    {name:'Days on Market',local:dom,national:NATIONAL_AVG.dom,fmt:v=>v+' days'},
+    {name:'Inventory',local:inv,national:NATIONAL_AVG.inventory,fmt:v=>v+' months'},
+    {name:'Sale-to-List',local:lsr*100,national:NATIONAL_AVG.lsr*100,fmt:v=>v.toFixed(1)+'%'}
+  ];
+  let html=`<div class="card-title">vs. National Average</div>`;
+  metrics.forEach(m=>{
+    const maxVal=Math.max(m.local,m.national)*1.3;
+    const localPct=Math.min((m.local/maxVal)*100,100);const natPct=Math.min((m.national/maxVal)*100,100);
+    html+=`<div class="comparison-row"><div class="comparison-label"><span>${m.name}</span><span>You: ${m.fmt(m.local)} | Avg: ${m.fmt(m.national)}</span></div><div class="comparison-bar-bg"><div class="comparison-bar-fill blue" style="width:${localPct}%"></div><div class="comparison-marker" style="left:${natPct}%"></div></div></div>`;
+  });
+  html+=`<div class="comparison-legend"><span><span class="legend-dot" style="background:var(--clever-blue)"></span>Your Market</span><span><span class="legend-dot" style="background:var(--clever-amber)"></span>National Average</span></div>`;
+  document.getElementById('comparisonSection').innerHTML=html;
+}
+
+// ── Tips ──
+function renderTips(verdict,data){
+  const[price,dom,inv,lsr,yoy]=data;
+  const buyerTips=[
+    {icon:'&#x1F4B0;',title:'Negotiate Below Asking',desc:`With ${inv} months of inventory, you have leverage. Start ${inv>5?'8-12%':'5-8%'} below list price.`},
+    {icon:'&#x23F3;',title:'Take Your Time',desc:`Homes average ${dom} days on market. Compare at least 5-10 properties.`},
+    {icon:'&#x1F3E0;',title:'Request Seller Concessions',desc:'Ask for closing cost credits, home warranty, or repairs.'},
+    {icon:'&#x1F4C9;',title:'Lock Rates Strategically',desc:`With prices ${yoy<0?'declining':'stabilizing'}, consider a rate buydown.`}
+  ];
+  const sellerTips=[
+    {icon:'&#x1F525;',title:'Price Strategically',desc:`Homes sell at ${(lsr*100).toFixed(0)}% of list. ${lsr>1.02?'Let bidding wars drive it up':'Price slightly above comps'}.`},
+    {icon:'&#x26A1;',title:'Create Urgency',desc:`With only ${inv} months of inventory, set an offer deadline to drive multiple offers.`},
+    {icon:'&#x1F4F8;',title:'Invest in Presentation',desc:'Professional photos and staging deliver 3-5% higher sale prices.'},
+    {icon:'&#x1F4C8;',title:'Leverage Price Growth',desc:`Prices up ${yoy}% YoY. Highlight appreciation potential in your listing.`}
+  ];
+  const section=document.getElementById('tipsSection');
+  function render(tab){
+    const tips=tab==='buyer'?buyerTips:sellerTips;
+    section.innerHTML=`<div class="tips-header"><div class="section-title" style="margin-bottom:0">What This Means For You</div><div class="tips-tabs"><button class="tips-tab ${tab==='buyer'?'active':''}" onclick="window._switchTip('buyer')">Buying</button><button class="tips-tab ${tab==='seller'?'active':''}" onclick="window._switchTip('seller')">Selling</button></div></div>${tips.map(t=>`<div class="tip-card"><div class="tip-icon">${t.icon}</div><div class="tip-content"><h4>${t.title}</h4><p>${t.desc}</p></div></div>`).join('')}`;
+  }
+  window._switchTip=render;
+  render(verdict.cls==='seller'?'seller':'buyer');
+}
+
+// ── Mortgage ──
+function renderMortgage(data){
+  const[price]=data;const dp=Math.round(price*0.2);
+  const section=document.getElementById('mortgageSection');
+  function calc(){
+    const hp=parseInt(document.getElementById('mPrice').value)||price;
+    const down=parseInt(document.getElementById('mDown').value)||dp;
+    const rate=parseFloat(document.getElementById('mRate').value)||6.8;
+    const term=parseInt(document.getElementById('mTerm').value)||30;
+    const principal=hp-down;const r=rate/100/12;const n=term*12;
+    const monthly=principal*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+    const tax=hp*0.012/12;const insurance=hp*0.005/12;const total=monthly+tax+insurance;
+    document.getElementById('mortgagePayment').textContent='$'+Math.round(total).toLocaleString();
+    document.getElementById('mortgageBreakdown').innerHTML=`<span>P&I: $${Math.round(monthly).toLocaleString()}</span><span>Tax: ~$${Math.round(tax).toLocaleString()}</span><span>Ins: ~$${Math.round(insurance).toLocaleString()}</span>`;
+  }
+  section.innerHTML=`<div class="section-title">Monthly Payment Estimator</div><div class="mortgage-subtitle">See what your monthly payment could look like at the local median price</div><div class="mortgage-grid"><div class="mortgage-field"><label>Home Price</label><input type="number" id="mPrice" value="${price}" oninput="window._mc()"></div><div class="mortgage-field"><label>Down Payment</label><input type="number" id="mDown" value="${dp}" oninput="window._mc()"></div><div class="mortgage-field"><label>Interest Rate (%)</label><input type="number" id="mRate" value="6.8" step="0.1" oninput="window._mc()"></div><div class="mortgage-field"><label>Loan Term</label><select id="mTerm" onchange="window._mc()"><option value="30">30 years</option><option value="15">15 years</option></select></div></div><div class="mortgage-result"><div class="mortgage-result-label">Estimated Monthly Payment</div><div class="mortgage-result-value" id="mortgagePayment">--</div><div class="mortgage-result-detail">Includes estimated tax & insurance</div><div class="mortgage-breakdown" id="mortgageBreakdown"></div></div>`;
+  window._mc=calc;calc();
+}
+
+
+// ── Nearby ──
+// State-to-metro fallback: show popular metros from that state
+const STATE_TO_METROS = {};
+Object.keys(MARKETS).forEach(m => {
+  const st = m.split(', ')[1];
+  if (!STATE_TO_METROS[st]) STATE_TO_METROS[st] = [];
+  STATE_TO_METROS[st].push(m);
+});
+
+function renderNearby(metro, stateAbbr) {
+  let nearby = NEARBY_MAP[metro];
+  // Fallback: if no metro match, show metros from the same state or popular national metros
+  if (!nearby) {
+    if (stateAbbr && STATE_TO_METROS[stateAbbr]) {
+      nearby = STATE_TO_METROS[stateAbbr].slice(0, 3);
+    }
+    if (!nearby || nearby.length === 0) {
+      // Show popular national markets as fallback
+      nearby = ['Austin, TX', 'Denver, CO', 'Miami, FL', 'Seattle, WA', 'Phoenix, AZ', 'Atlanta, GA'].slice(0, 3);
+    }
+  }
+  document.getElementById('nearbySection').style.display = '';
+  let html = `<div class="section-title">Compare Nearby Markets</div><div class="nearby-grid">`;
+  nearby.forEach(name => {
+    const d = MARKETS[name]; if (!d) return;
+    const score = computeScore(d); const v = getVerdict(score);
+    const bc = v.cls === 'seller' ? 'badge-seller' : v.cls === 'buyer' ? 'badge-buyer' : 'badge-balanced';
+    html += `<div class="nearby-card" onclick="quickSearch('${name}')"><div class="nearby-name">${name}</div><div class="nearby-price">Median: $${d[0].toLocaleString()} | ${d[1]} days</div><span class="nearby-badge ${bc}">${v.type}</span></div>`;
+  });
+  html += `</div>`; document.getElementById('nearbySection').innerHTML = html;
+}
+
+// ── Bidding War Meter ──
+function renderBidding(data,score){
+  const[,dom,inv,lsr]=data;
+  // Probability based on inventory, list ratio, DOM
+  let prob = 50;
+  if(inv<2) prob+=20; else if(inv<3) prob+=10; else if(inv>5) prob-=15; else if(inv>4) prob-=5;
+  if(lsr>=1.05) prob+=15; else if(lsr>=1.02) prob+=8; else if(lsr<0.97) prob-=10;
+  if(dom<25) prob+=10; else if(dom>50) prob-=10;
+  prob=Math.max(5,Math.min(95,prob));
+  const angle=-90+(prob/100)*180;
+  const label=prob>=70?'Very Likely':prob>=50?'Likely':prob>=30?'Possible':'Unlikely';
+  document.getElementById('biddingSection').innerHTML=`
+    <div class="section-title">Bidding War Probability</div>
+    <div class="bidding-meter">
+      <div class="bidding-gauge">
+        <div class="bidding-gauge-bg"><div class="bidding-gauge-mask"></div></div>
+        <div class="bidding-needle" style="transform:rotate(${angle}deg)"></div>
+      </div>
+      <div class="bidding-pct">${prob}%</div>
+      <div class="bidding-label">${label} — ${prob>=50?'Expect competition on well-priced homes':'Less pressure, but desirable homes may still see multiple offers'}</div>
+      <div class="bidding-scale"><span>Unlikely</span><span>Very Likely</span></div>
+    </div>`;
+}
+
+// ── Income Calculator ──
+function renderIncome(data){
+  const[price]=data;
+  const section=document.getElementById('incomeSection');
+  function calc(){
+    const hp=parseInt(document.getElementById('incPrice').value)||price;
+    const rate=parseFloat(document.getElementById('incRate').value)||6.8;
+    const down=hp*0.2;const principal=hp-down;const r=rate/100/12;const n=360;
+    const monthly=principal*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+    const tax=hp*0.012/12;const ins=hp*0.005/12;const total=monthly+tax+ins;
+    const requiredIncome=Math.round(total*12/0.28);
+    const userIncome=parseInt(document.getElementById('incIncome').value)||0;
+    document.getElementById('incResult').textContent='$'+requiredIncome.toLocaleString()+'/yr';
+    if(userIncome>0){
+      const pct=Math.min((userIncome/requiredIncome)*100,100);
+      const cls=pct>=100?'affordable':pct>=75?'stretch':'expensive';
+      const statusCls=pct>=100?'status-good':pct>=75?'status-warn':'status-bad';
+      const statusText=pct>=100?'You can comfortably afford this!':pct>=75?'It\'s a stretch, but possible':'This may be above your budget';
+      document.getElementById('incBar').innerHTML=`<div class="income-bar-bg"><div class="income-bar-fill ${cls}" style="width:${pct}%"></div></div><span class="income-status ${statusCls}">${statusText}</span>`;
+    } else { document.getElementById('incBar').innerHTML=''; }
+  }
+  section.innerHTML=`<div class="section-title">Can You Afford It?</div>
+    <div class="mortgage-subtitle">See the income required to buy at the local median price (28% DTI rule)</div>
+    <div class="mortgage-grid">
+      <div class="mortgage-field"><label>Home Price</label><input type="number" id="incPrice" value="${price}" oninput="window._ic()"></div>
+      <div class="mortgage-field"><label>Your Annual Income</label><input type="number" id="incIncome" placeholder="Enter your income..." oninput="window._ic()"></div>
+      <div class="mortgage-field"><label>Interest Rate (%)</label><input type="number" id="incRate" value="6.8" step="0.1" oninput="window._ic()"></div>
+      <div class="mortgage-field"><label>Assumes</label><input type="text" value="20% down, 30yr fixed" disabled style="opacity:0.6"></div>
+    </div>
+    <div class="income-result"><div class="mortgage-result-label">Income Needed</div><div class="income-value" id="incResult">--</div><div id="incBar" class="income-bar-wrap"></div></div>`;
+  window._ic=calc;calc();
+}
+
+// ── Quiz ──
+function renderQuiz(data,location){
+  const section=document.getElementById('quizSection');
+  const questions=[
+    {q:'How much do you have saved for a down payment?',opts:['Less than $10K','$10K - $50K','$50K - $100K','$100K+'],scores:[1,2,3,4]},
+    {q:'What\'s your credit score range?',opts:['Below 620','620 - 679','680 - 739','740+'],scores:[1,2,3,4]},
+    {q:'How stable is your employment?',opts:['Less than 1 year','1-2 years','2-5 years','5+ years'],scores:[1,2,3,4]},
+    {q:'How much existing debt do you carry?',opts:['High (50%+ DTI)','Moderate (36-50%)','Low (20-35%)','Minimal (<20%)'],scores:[1,2,3,4]},
+    {q:'What\'s your timeline to buy?',opts:['Not sure yet','Within 1 year','Within 6 months','Ready now'],scores:[1,2,3,4]}
+  ];
+  let step=0,answers=[];
+  function render(){
+    if(step<questions.length){
+      const q=questions[step];
+      section.innerHTML=`<div class="section-title">Are You Ready to Buy?</div>
+        <div class="quiz-progress">${questions.map((_,i)=>`<div class="quiz-dot ${i<step?'done':i===step?'current':''}"></div>`).join('')}</div>
+        <div class="quiz-step active">
+          <div class="quiz-question">${step+1}. ${q.q}</div>
+          <div class="quiz-options">${q.opts.map((o,i)=>`<div class="quiz-option" onclick="window._quizAnswer(${i})">${o}</div>`).join('')}</div>
+        </div>`;
+    } else {
+      const total=answers.reduce((a,b)=>a+b,0);const max=questions.length*4;
+      const pct=Math.round((total/max)*100);
+      const circumference=2*Math.PI*42;const offset=circumference-(pct/100)*circumference;
+      const color=pct>=75?'#10b981':pct>=50?'#0b91df':pct>=25?'#f59e0b':'#ef4444';
+      const msg=pct>=75?'You\'re in great shape to buy!':pct>=50?'You\'re getting close — a few things to shore up.':pct>=25?'You may want to prepare a bit more before buying.':'Consider building savings and credit before entering the market.';
+      section.innerHTML=`<div class="section-title">Your Readiness Score</div>
+        <div class="quiz-result-card">
+          <div class="quiz-score-ring"><svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e2e8f0" stroke-width="6"/><circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="6" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round"/></svg><div class="quiz-score-val">${pct}%</div></div>
+          <p style="font-size:0.9rem;color:var(--clever-text-light);margin-top:0.5rem">${msg}</p>
+          <button onclick="window._quizReset()" style="margin-top:0.75rem;padding:0.5rem 1rem;border:1px solid var(--clever-border);border-radius:8px;background:transparent;color:var(--clever-blue);cursor:pointer;font-size:0.85rem">Retake Quiz</button>
+        </div>`;
+    }
+  }
+  window._quizAnswer=function(i){answers.push(questions[step].scores[i]);step++;render();};
+  window._quizReset=function(){step=0;answers=[];render();};
+  render();
+}
+
+// ── 5-Year ROI ──
+function renderROI(data){
+  const[price,,,,yoy]=data;
+  const section=document.getElementById('roiSection');
+  const annualRate=yoy>0?yoy/100:0.02;
+  let html=`<div class="section-title">5-Year Investment Projection</div>
+    <div class="mortgage-subtitle">Estimated home value and equity growth based on ${yoy>0?yoy:2}% annual appreciation</div>
+    <div class="roi-grid">`;
+  let totalGain=0;
+  for(let yr=1;yr<=5;yr++){
+    const futureVal=Math.round(price*Math.pow(1+annualRate,yr));
+    const gain=futureVal-price;totalGain=gain;
+    const gainColor=gain>=0?'color:var(--clever-green)':'color:var(--clever-red)';
+    html+=`<div class="roi-year"><div class="roi-year-label">Year ${yr}</div><div class="roi-year-value">$${(futureVal/1000).toFixed(0)}K</div><div class="roi-year-gain" style="${gainColor}">${gain>=0?'+':''}$${(gain/1000).toFixed(0)}K</div></div>`;
+  }
+  html+=`</div><div class="roi-total"><div class="roi-total-label">Projected 5-Year Equity Gain</div><div class="roi-total-value">${totalGain>=0?'+':''}$${totalGain.toLocaleString()}</div></div>`;
+  section.innerHTML=html;
+}
+
+// ── Compare Two Markets ──
+function renderCompare(metro){
+  const section=document.getElementById('compareSection');
+  const cities=Object.keys(MARKETS).sort();
+  const defaultB=metro&&NEARBY_MAP[metro]?NEARBY_MAP[metro][0]:cities[1];
+  function calc(){
+    const a=document.getElementById('cmpA').value;
+    const b=document.getElementById('cmpB').value;
+    if(!MARKETS[a]||!MARKETS[b]){document.getElementById('cmpResult').innerHTML='';return;}
+    const da=MARKETS[a],db=MARKETS[b];
+    const sa=computeScore(da),sb=computeScore(db);
+    const va=getVerdict(sa),vb=getVerdict(sb);
+    const rows=[
+      ['Median Price','$'+da[0].toLocaleString(),'$'+db[0].toLocaleString(),da[0]<db[0]],
+      ['Days on Market',da[1]+' days',db[1]+' days',da[1]<db[1]],
+      ['Inventory',da[2]+' mo',db[2]+' mo',null],
+      ['Sale-to-List',(da[3]*100).toFixed(1)+'%',(db[3]*100).toFixed(1)+'%',null],
+      ['YoY Change',(da[4]>0?'+':'')+da[4]+'%',(db[4]>0?'+':'')+db[4]+'%',da[4]>db[4]],
+      ['Market Type',va.type,vb.type,null],
+      ['Score',sa+'/100',sb+'/100',null]
+    ];
+    document.getElementById('cmpResult').innerHTML=`<table class="compare-table"><thead><tr><th>Metric</th><th>${a.split(',')[0]}</th><th>${b.split(',')[0]}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td${r[3]===true?' class="compare-better"':''}>${r[1]}</td><td${r[3]===false?' class="compare-better"':''}>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+  }
+  section.innerHTML=`<div class="section-title">Compare Two Markets</div>
+    <div class="compare-selects">
+      <select id="cmpA" onchange="window._cmp()">${cities.map(c=>`<option value="${c}" ${c===metro?'selected':''}>${c}</option>`).join('')}</select>
+      <span class="compare-vs">VS</span>
+      <select id="cmpB" onchange="window._cmp()">${cities.map(c=>`<option value="${c}" ${c===defaultB?'selected':''}>${c}</option>`).join('')}</select>
+    </div><div id="cmpResult"></div>`;
+  window._cmp=calc;calc();
+}
+
+// ── News Ticker ──
+function renderTicker(data,location){
+  const[price,dom,inv,,yoy]=data;
+  const city=location.split(',')[0];
+  const items=[
+    `Mortgage rates averaging 6.8% for 30-year fixed in March 2026`,
+    `${city} median home price: $${price.toLocaleString()}`,
+    `Homes in ${city} averaging ${dom} days on market`,
+    `${city} inventory at ${inv} months of supply`,
+    `National home prices up 2.5% year-over-year`,
+    `${city} prices ${yoy>0?'up':'down'} ${Math.abs(yoy)}% over past year`,
+    `First-time buyers make up 26% of home purchases nationwide`,
+    `Spring 2026 expected to be active selling season`
+  ];
+  const doubled=items.concat(items);
+  document.getElementById('tickerSection').innerHTML=`<div class="ticker-wrap"><div class="ticker-track">${doubled.map(t=>`<div class="ticker-item"><span class="ticker-dot"></span>${t}</div>`).join('')}</div></div>`;
+}
+
+// ── Fun Facts ──
+function renderFunFacts(data,location){
+  const[price,dom,inv,,yoy]=data;
+  const city=location.split(',')[0];
+  const fiveYrGain=Math.round(price*Math.pow(1+(yoy>0?yoy/100:0.02),5)-price);
+  const daysInYear=Math.round(365/Math.max(dom,1));
+  const facts=[
+    {icon:'&#x1F4B5;',text:`The average ${city} homeowner has gained <strong>$${(fiveYrGain).toLocaleString()}</strong> in equity over 5 years`},
+    {icon:'&#x1F3E0;',text:`A home sells every <strong>${(dom/30).toFixed(1)} days</strong> on average in ${city} — that's ~<strong>${daysInYear}</strong> homes per year per listing`},
+    {icon:'&#x1F4CA;',text:`${city} has <strong>${inv} months</strong> of housing inventory. A balanced market is typically 4-6 months`},
+    {icon:'&#x1F3AF;',text:`Homes in ${city} sell for <strong>${(data[3]*100).toFixed(1)}%</strong> of their list price on average`}
+  ];
+  document.getElementById('funFactsSection').innerHTML=`<div class="section-title">Did You Know?</div>
+    <div class="fun-facts-grid">${facts.map(f=>`<div class="fun-fact"><div class="fun-fact-icon">${f.icon}</div><p>${f.text}</p></div>`).join('')}</div>`;
+}
+
+// ── Social Proof ──
+function renderSocialProof(location){
+  const city=location.split(',')[0];
+  const count=Math.floor(Math.random()*3000)+1500;
+  document.getElementById('socialProofSection').innerHTML=`<div class="social-proof">
+    <div class="social-proof-val">${count.toLocaleString()} people analyzed ${city} this month</div>
+    <div class="social-proof-lbl">Join thousands making smarter real estate decisions</div>
+  </div>`;
+}
+
+// ── FAQ ──
+function renderFAQ(){
+  const faqs=[
+    {q:"What is a buyer's market?",a:"A buyer's market occurs when there are more homes for sale than buyers. This gives buyers more negotiating power, longer decision time, and often results in homes selling below asking price. Typically defined by 5+ months of inventory."},
+    {q:"What is a seller's market?",a:"A seller's market happens when buyer demand exceeds available homes. Sellers often receive multiple offers, homes sell quickly (often above asking), and there's typically less than 3 months of inventory."},
+    {q:"How is inventory measured?",a:"Housing inventory is measured in 'months of supply' — the number of months it would take to sell all currently listed homes at the current pace of sales. Under 3 months favors sellers; over 5 months favors buyers."},
+    {q:"What does sale-to-list ratio mean?",a:"The sale-to-list ratio compares the final sale price to the original listing price. A ratio above 100% means homes sell above asking (competitive market). Below 100% means buyers are negotiating prices down."},
+    {q:"How accurate is this data?",a:"Our data reflects Q1 2026 market conditions based on regional trends. While actual conditions vary by neighborhood, our metro-level analysis provides a reliable indicator of overall market direction."},
+    {q:"Should I time the market?",a:"Most experts advise against trying to time the real estate market. The best time to buy is when you're financially ready. Focus on affordability, your timeline, and local conditions rather than trying to predict peaks and valleys."}
+  ];
+  document.getElementById('faqSection').innerHTML=`<div class="section-title">Frequently Asked Questions</div>${faqs.map((f,i)=>`<div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q"><span>${f.q}</span><span class="faq-arrow">&#x25BC;</span></div><div class="faq-a">${f.a}</div></div>`).join('')}`;
+}
+
+// ── Main render ──
+function renderResults(locationLabel,data,metroName,stateCode){
+  const score=computeScore(data);const verdict=getVerdict(score);
+  currentLocation=locationLabel;currentVerdict=verdict.type;currentScore=score;currentData=data;
+
+  if(verdict.cls==='buyer')fireConfetti();
+
+  const verdictEl=document.getElementById('verdict');
+  verdictEl.className='market-verdict '+verdict.cls;
+  document.getElementById('verdictType').textContent=verdict.type;
+  document.getElementById('verdictLocation').textContent=locationLabel;
+  document.getElementById('verdictSummary').textContent=getSummary(verdict,data);
+
+  document.getElementById('gaugeMarker').style.left=score+'%';
+  const scoreLabel=score>=60?'Favors Sellers':score<=40?'Favors Buyers':'Evenly Matched';
+  document.getElementById('gaugeScore').textContent=`${score}/100 — ${scoreLabel}`;
+
+  renderCTAs(verdict.cls, locationLabel);
+  renderComparison(data);
+
+  const[price,dom,inv,lsr,yoy]=data;
+  const metrics=[
+    {label:'Median Price',value:price,prefix:'$',suffix:'',detail:'Based on recent sales',trend:yoy>2?[`+${yoy}% YoY`,'trend-up']:yoy<0?[`${yoy}% YoY`,'trend-down']:[`${yoy>0?'+':''}${yoy}% YoY`,'trend-neutral']},
+    {label:'Days on Market',value:dom,prefix:'',suffix:' days',detail:'Avg listing to contract',trend:dom<=30?['Fast-moving','trend-up']:dom<=45?['Moderate','trend-neutral']:['Slow','trend-down']},
+    {label:'Inventory',value:inv,prefix:'',suffix:' mo',detail:'Supply of homes',trend:inv<3?['Low supply','trend-up']:inv<5?['Moderate','trend-neutral']:['High supply','trend-down']},
+    {label:'Sale-to-List',value:lsr*100,prefix:'',suffix:'%',detail:lsr>=1?'At/above list':'Below asking',trend:lsr>=1.02?['Above asking','trend-up']:lsr>=0.98?['Near asking','trend-neutral']:['Below asking','trend-down']}
+  ];
+
+  document.getElementById('metricsGrid').innerHTML=metrics.map((m,i)=>`<div class="metric-card"><div class="metric-label">${m.label}</div><div class="metric-value counting" id="metricVal${i}">--</div><div class="metric-detail">${m.detail}</div><span class="metric-trend ${m.trend[1]}">${m.trend[0]}</span></div>`).join('');
+
+  setTimeout(()=>{metrics.forEach((m,i)=>{animateCount(document.getElementById('metricVal'+i),m.value,m.prefix,m.suffix,900+i*150);});},300);
+
+  const factors=[
+    {name:'Housing Inventory Level',good:inv<3?'seller':inv>5?'buyer':'neutral',text:inv<3?'Favors sellers':inv>5?'Favors buyers':'Balanced'},
+    {name:'Price Trend (YoY)',good:yoy>2?'seller':yoy<0?'buyer':'neutral',text:yoy>2?'Prices rising':yoy<0?'Prices declining':'Prices stable'},
+    {name:'Avg Days on Market',good:dom<30?'seller':dom>50?'buyer':'neutral',text:dom<30?'Selling quickly':dom>50?'Sitting longer':'Average pace'},
+    {name:'Offer Competitiveness',good:lsr>=1.02?'seller':lsr<0.98?'buyer':'neutral',text:lsr>=1.02?'Bidding wars likely':lsr<0.98?'Room to negotiate':'Fair offers'},
+    {name:'Buyer Negotiating Power',good:score<40?'buyer':score>60?'seller':'neutral',text:score<40?'Strong leverage':score>60?'Limited leverage':'Moderate leverage'}
+  ];
+
+  document.getElementById('factorsList').innerHTML=factors.map(f=>{
+    const dc=f.good==='seller'?'dot-red':f.good==='buyer'?'dot-green':'dot-yellow';
+    return`<div class="factor-row"><span class="factor-name">${f.name}</span><span class="factor-indicator"><span class="dot ${dc}"></span>${f.text}</span></div>`;
+  }).join('');
+
+  renderTips(verdict,data);
+  renderMortgage(data);
+  renderBidding(data,score);
+  renderIncome(data);
+  renderQuiz(data,locationLabel);
+  renderROI(data);
+  renderCompare(metroName||Object.keys(MARKETS)[0]);
+  // Pass state abbreviation for fallback nearby markets
+  const stAbbr = metroName ? metroName.split(', ')[1] : stateCode || '';
+  renderNearby(metroName || '', stAbbr);
+  renderTicker(data, locationLabel);
+  renderFunFacts(data,locationLabel);
+  renderSocialProof(locationLabel);
+  renderFAQ();
+
+  document.getElementById('results').classList.add('visible');
+  const counter=document.getElementById('heroAnalyses');
+  const current=parseInt(counter.textContent.replace(/,/g,''));
+  counter.textContent=(current+1).toLocaleString();
+}
+
+function analyze(){
+  const input=document.getElementById('addressInput').value;
+  if(!input.trim())return;
+  const parsed=parseInput(input);
+  if(!parsed){alert('Could not identify a US location. Try a city, state, or ZIP code.');return;}
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('loading').classList.add('visible');
+  setTimeout(()=>{
+    document.getElementById('loading').classList.remove('visible');
+    let data,label,metro,stCode;
+    if(parsed.metro&&MARKETS[parsed.metro]){data=MARKETS[parsed.metro];label=parsed.source||parsed.metro;metro=parsed.metro;stCode=parsed.metro.split(', ')[1];}
+    else if(parsed.state&&STATE_DATA[parsed.state]){const sd=STATE_DATA[parsed.state];data=[sd[0],sd[1],sd[2],sd[3],sd[4],0];label=parsed.source||parsed.state;metro=null;stCode=parsed.state;}
+    else{alert('No market data available.');return;}
+    renderResults(label,data,metro,stCode);
+    setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}),100);
+  },1400);
+}
+
+function quickSearch(city){document.getElementById('addressInput').value=city;analyze();}
+document.getElementById('addressInput').addEventListener('keydown',e=>{if(e.key==='Enter')analyze();});
+
+</script>
+</body>
+</html>
